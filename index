@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mendoza Lee — Tu próxima lectura te espera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  /* ===== VARIABLES & RESET ===== */
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222e;
+    --accent: #e63946;
+    --accent2: #ff6b6b;
+    --gold: #ffd166;
+    --mint: #06d6a0;
+    --purple: #7b2fff;
+    --text: #f0f0f5;
+    --text-muted: #8888a0;
+    --text-dim: #555568;
+    --border: rgba(255,255,255,0.07);
+    --glow: rgba(230,57,70,0.3);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+  /* ===== WELCOME MODAL ===== */
+  #welcome-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(12px);
+    animation: fadeIn 0.4s ease;
+  }
+
+  .welcome-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border: 1px solid rgba(230,57,70,0.3);
+    border-radius: 24px;
+    padding: 48px 40px;
+    max-width: 520px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 0 80px rgba(230,57,70,0.2), 0 40px 80px rgba(0,0,0,0.6);
+    animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .welcome-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 36px; height: 36px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .welcome-close:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .welcome-logo-badge {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    font-size: 28px;
+    box-shadow: 0 8px 32px rgba(230,57,70,0.4);
+  }
+
+  .welcome-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, #fff, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .welcome-card p {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 32px;
+    line-height: 1.7;
+  }
+
+  .welcome-card p strong { color: var(--gold); }
+
+  .welcome-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #c1121f);
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--glow); }
+
+  .btn-ghost {
+    flex: 1;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 14px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 40px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(10,10,15,0.98) 0%, rgba(10,10,15,0) 100%);
+    transition: background 0.3s;
+  }
+
+  nav.scrolled {
+    background: rgba(10,10,15,0.97);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    box-shadow: 0 4px 16px rgba(230,57,70,0.4);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: white;
+  }
+  .logo-text span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .nav-links a:hover { color: white; }
+
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+
+  .nav-btn-login {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn-login:hover { border-color: var(--text-muted); }
+
+  .nav-btn-register {
+    background: var(--accent);
+    border: none;
+    color: white;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+  }
+  .nav-btn-register:hover { background: var(--accent2); box-shadow: 0 4px 16px var(--glow); }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 80px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 70% 50%, rgba(123,47,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(230,57,70,0.1) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 30% at 80% 20%, rgba(6,214,160,0.06) 0%, transparent 50%);
+  }
+
+  .hero-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(230,57,70,0.1);
+    border: 1px solid rgba(230,57,70,0.25);
+    color: var(--accent2);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 28px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    letter-spacing: -1px;
+  }
+
+  .hero-title .line1 { color: white; display: block; }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--accent), var(--purple), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 18px;
+    max-width: 480px;
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+
+  .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .cta-main {
+    background: linear-gradient(135deg, var(--accent), #c1121f);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 8px 32px rgba(230,57,70,0.35);
+    letter-spacing: 0.3px;
+  }
+  .cta-main:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(230,57,70,0.45); }
+
+  .cta-secondary {
+    background: rgba(255,255,255,0.05);
+    color: white;
+    border: 1px solid var(--border);
+    padding: 16px 32px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    backdrop-filter: blur(8px);
+  }
+  .cta-secondary:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+  .hero-books {
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: repeat(4, 90px);
+    grid-template-rows: repeat(3, 130px);
+    gap: 10px;
+    opacity: 0.7;
+  }
+
+  .hero-book {
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    transition: transform 0.3s, opacity 0.3s;
+    overflow: hidden;
+    background: var(--surface2);
+  }
+
+  .hero-book:hover { transform: scale(1.05) translateY(-4px); opacity: 1; }
+
+  .hero-book .spine {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    padding: 8px 4px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .section-link {
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .section-link:hover { color: var(--accent2); }
+
+  /* ===== AI RECOMMENDER SECTION ===== */
+  #recommender {
+    padding: 80px 40px;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--surface) 50%, var(--bg) 100%);
+    position: relative;
+  }
+
+  .recommender-wrapper {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .ai-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(123,47,255,0.2), rgba(230,57,70,0.1));
+    border: 1px solid rgba(123,47,255,0.3);
+    color: #b89aff;
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, white 30%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .ai-header p { color: var(--text-muted); font-size: 16px; }
+
+  /* Quiz Card */
+  .quiz-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+  }
+
+  .quiz-progress-bar {
+    height: 3px;
+    background: var(--surface3);
+  }
+
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .quiz-body { padding: 40px 48px; }
+
+  .quiz-step { display: none; }
+  .quiz-step.active { display: block; animation: fadeSlideIn 0.4s ease; }
+
+  .quiz-question {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: white;
+    line-height: 1.3;
+  }
+
+  .quiz-subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .quiz-option {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .quiz-option:hover {
+    border-color: rgba(230,57,70,0.4);
+    color: white;
+    background: rgba(230,57,70,0.06);
+    transform: translateY(-1px);
+  }
+
+  .quiz-option.selected {
+    border-color: var(--accent);
+    background: rgba(230,57,70,0.1);
+    color: white;
+  }
+
+  .quiz-option .opt-emoji { font-size: 20px; flex-shrink: 0; }
+
+  .quiz-option.selected .opt-check {
+    margin-left: auto;
+    width: 20px; height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .quiz-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .quiz-counter {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .quiz-counter span { color: var(--accent); font-weight: 600; }
+
+  .quiz-next {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .quiz-next:hover { background: var(--accent2); box-shadow: 0 8px 24px var(--glow); transform: translateY(-1px); }
+  .quiz-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* AI Typing Effect */
+  .ai-thinking {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0;
+  }
+
+  .ai-avatar {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--purple), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .typing-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .typing-dots span {
+    width: 8px; height: 8px;
+    background: var(--text-dim);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  /* Results */
+  .results-section { display: none; }
+  .results-section.visible { display: block; }
+
+  .results-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: rgba(123,47,255,0.08);
+    border: 1px solid rgba(123,47,255,0.2);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+
+  .results-intro p {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .results-books {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+  }
+
+  /* ===== LIBRARY SECTION (NETFLIX STYLE) ===== */
+  #biblioteca {
+    padding: 60px 40px;
+  }
+
+  .biblioteca-hero {
+    background: linear-gradient(135deg, #1a0a2e 0%, #0d1117 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .biblioteca-hero::before {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 40%;
+    background: radial-gradient(ellipse at right, rgba(230,57,70,0.15), transparent 70%);
+  }
+
+  .bib-tag {
+    background: rgba(230,57,70,0.15);
+    border: 1px solid rgba(230,57,70,0.3);
+    color: var(--accent2);
+    padding: 5px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: inline-block;
+  }
+
+  .bib-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  .bib-sub { color: var(--text-muted); font-size: 14px; max-width: 360px; }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 18px;
+    margin: 24px 0 0;
+    max-width: 400px;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar:focus-within { border-color: rgba(230,57,70,0.5); }
+
+  .search-bar input {
+    background: none;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+  }
+
+  .search-bar input::placeholder { color: var(--text-dim); }
+
+  /* Genre Filter */
+  .genre-filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .genre-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 7px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .genre-chip:hover { border-color: rgba(255,255,255,0.2); color: white; }
+  .genre-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* Row */
+  .book-row { margin-bottom: 48px; }
+
+  .book-row-scroll {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scroll-snap-type: x mandatory;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .book-row-scroll::-webkit-scrollbar { display: none; }
+
+  /* Book Card */
+  .book-card {
+    min-width: 160px;
+    max-width: 160px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  .book-card:hover { transform: scale(1.06) translateY(-4px); z-index: 10; }
+
+  .book-cover {
+    width: 100%;
+    aspect-ratio: 2/3;
+    background: var(--surface2);
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+
+  .book-cover-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+  }
+
+  .book-emoji { font-size: 36px; margin-bottom: 12px; display: block; }
+
+  .book-cover-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+  }
+
+  .book-cover-author {
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 4px;
+  }
+
+  .book-status {
+    position: absolute;
+    top: 8px; right: 8px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .status-available {
+    background: rgba(6,214,160,0.9);
+    color: #000;
+  }
+
+  .status-borrowed {
+    background: rgba(230,57,70,0.9);
+    color: white;
+  }
+
+  .book-hover-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: var(--radius);
+  }
+
+  .book-card:hover .book-hover-overlay { opacity: 1; }
+
+  .hover-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .hover-author {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 12px;
+  }
+
+  .hover-btns { display: flex; gap: 6px; }
+
+  .hover-btn {
+    flex: 1;
+    padding: 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  .hover-btn-borrow {
+    background: var(--accent);
+    color: white;
+  }
+  .hover-btn-borrow:hover { background: var(--accent2); }
+
+  .hover-btn-detail {
+    background: rgba(255,255,255,0.15);
+    color: white;
+  }
+  .hover-btn-detail:hover { background: rgba(255,255,255,0.25); }
+
+  /* ===== MODAL BOOK DETAIL ===== */
+  #book-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+  }
+
+  #book-modal.open { display: flex; }
+
+  .book-modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    max-width: 600px;
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.7);
+    animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .bm-header {
+    display: flex;
+    gap: 24px;
+    padding: 32px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bm-cover {
+    width: 110px;
+    height: 160px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+
+  .bm-info { flex: 1; }
+
+  .bm-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .bm-author {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  .bm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+  .bm-tag {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+  }
+
+  .bm-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .bm-status-available { background: rgba(6,214,160,0.15); color: var(--mint); border: 1px solid rgba(6,214,160,0.3); }
+  .bm-status-borrowed { background: rgba(230,57,70,0.1); color: var(--accent2); border: 1px solid rgba(230,57,70,0.25); }
+
+  .bm-body { padding: 28px 32px; }
+
+  .bm-description {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  /* Loan Form */
+  .loan-form { display: none; }
+  .loan-form.show { display: block; }
+
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .form-row.single { grid-template-columns: 1fr; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .form-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: rgba(230,57,70,0.5); }
+  .form-input::placeholder { color: var(--text-dim); }
+
+  .form-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .form-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+  .btn-confirm {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #c1121f);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-confirm:hover { box-shadow: 0 6px 20px var(--glow); transform: translateY(-1px); }
+
+  .btn-cancel {
+    background: var(--surface3);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cancel:hover { color: white; border-color: var(--text-muted); }
+
+  .modal-close-top {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 32px; height: 32px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+    z-index: 10;
+  }
+  .modal-close-top:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* ===== AUTH MODAL ===== */
+  #auth-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(12px);
+  }
+
+  #auth-modal.open { display: flex; }
+
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 420px;
+    width: 100%;
+    position: relative;
+    animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  }
+
+  .auth-logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .auth-logo .logo-icon { margin: 0 auto 12px; }
+
+  .auth-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    color: white;
+    margin-bottom: 6px;
+  }
+
+  .auth-sub { text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 32px; }
+
+  .google-btn {
+    width: 100%;
+    background: white;
+    color: #333;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: all 0.2s;
+    margin-bottom: 16px;
+  }
+  .google-btn:hover { background: #f0f0f0; box-shadow: 0 4px 16px rgba(255,255,255,0.1); }
+
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .auth-divider::before, .auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ===== STATS STRIP ===== */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 60px 40px;
+  }
+
+  .stat-item {
+    background: var(--surface);
+    padding: 28px 24px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .stat-item:hover { background: var(--surface2); }
+
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label { color: var(--text-muted); font-size: 13px; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 40px 32px;
+    background: var(--surface);
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .footer-brand p {
+    color: var(--text-muted);
+    font-size: 13px;
+    max-width: 280px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  .footer-links h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links li a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+  }
+  .footer-links li a:hover { color: white; }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    z-index: 99999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    max-width: 320px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .toast-icon { font-size: 20px; flex-shrink: 0; }
+
+  .toast-text { font-size: 14px; color: var(--text); line-height: 1.4; }
+  .toast-text strong { color: white; display: block; font-weight: 600; margin-bottom: 2px; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes fadeSlideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.85); } }
+  @keyframes bounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes float { 0%,100% { transform: translateY(0) translateX(-50%); } 50% { transform: translateY(-12px) translateX(-50%); } }
+
+  /* Loading skeleton */
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 6px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    #hero { padding: 90px 20px 40px; }
+    .hero-books { display: none; }
+    .hero-title { font-size: 36px; }
+    #recommender, #biblioteca { padding: 60px 20px; }
+    .quiz-body { padding: 28px 24px; }
+    .quiz-options { grid-template-columns: 1fr 1fr; }
+    .stats-strip { grid-template-columns: 1fr 1fr; margin: 40px 20px; }
+    footer { padding: 40px 20px 24px; }
+    .footer-top { flex-direction: column; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== WELCOME MODAL ===== -->
+<div id="welcome-modal">
+  <div class="welcome-card">
+    <button class="welcome-close" onclick="closeWelcome()">✕</button>
+    <div class="welcome-logo-badge">📚</div>
+    <h2>¡Bienvenido/a a Mendoza Lee!</h2>
+    <p>
+      La plataforma que conecta a los <strong>jóvenes mendocinos</strong> con libros increíbles. 
+      Descubrí tu próxima lectura favorita, pedí prestado libros de bibliotecas cercanas y 
+      formá parte de la comunidad lectora de tu provincia. 🍇
+    </p>
+    <div class="welcome-actions">
+      <button class="btn-primary" onclick="closeWelcome(); scrollToSection('recommender')">
+        🎯 Descubrí tu libro
+      </button>
+      <button class="btn-ghost" onclick="closeWelcome()">
+        Explorar el catálogo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AUTH MODAL ===== -->
+<div id="auth-modal">
+  <div class="auth-card" style="position:relative">
+    <button class="modal-close-top" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">
+      <div class="logo-icon" style="margin:0 auto 12px; width:52px; height:52px; font-size:24px;">📚</div>
+      <div class="auth-title">Ingresá a Mendoza Lee</div>
+      <p class="auth-sub">Necesitás una cuenta para reservar libros</p>
+    </div>
+    <button class="google-btn" onclick="simulateGoogleLogin()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+      Continuar con Gmail
+    </button>
+    <div class="auth-divider">o ingresá con email</div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-input" id="auth-email" placeholder="tu@email.com">
+    </div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label class="form-label">Contraseña</label>
+      <input type="password" class="form-input" id="auth-pass" placeholder="••••••••">
+    </div>
+    <button class="btn-confirm" style="width:100%" onclick="simulateLogin()">Ingresar</button>
+    <p style="text-align:center; margin-top:16px; font-size:13px; color:var(--text-dim)">
+      ¿No tenés cuenta? <span style="color:var(--accent2); cursor:pointer" onclick="simulateLogin()">Registrate gratis</span>
+    </p>
+  </div>
+</div>
+
+<!-- ===== BOOK MODAL ===== -->
+<div id="book-modal">
+  <div class="book-modal-card" style="position:relative">
+    <button class="modal-close-top" onclick="closeBookModal()">✕</button>
+    <div class="bm-header" id="bm-header">
+      <!-- dynamic -->
+    </div>
+    <div class="bm-body">
+      <p class="bm-description" id="bm-description"></p>
+      <div id="loan-form-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <div class="toast-text" id="toast-text"><strong>¡Listo!</strong></div>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <a class="nav-logo" href="#">
+    <div class="logo-icon">ML</div>
+    <span class="logo-text">Mendoza<span>Lee</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#recommender">Descubrí</a></li>
+    <li><a href="#biblioteca">Catálogo</a></li>
+    <li><a href="#about">El Proyecto</a></li>
+    <li><a href="#bibliotecas">Bibliotecas</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-btn-login" onclick="openAuth()">Ingresar</button>
+    <button class="nav-btn-register" onclick="openAuth()">Crear cuenta</button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <div class="hero-tag">🍇 Mendoza, Argentina — Proyecto Cultural</div>
+    <h1 class="hero-title">
+      <span class="line1">Tu próxima</span>
+      <span class="line2">historia favorita</span>
+      <span class="line1">te espera.</span>
+    </h1>
+    <p class="hero-sub">
+      Miles de libros. Las mejores bibliotecas de Mendoza. Una comunidad de jóvenes lectores. 
+      Todo en un solo lugar, para vos.
+    </p>
+    <div class="hero-ctas">
+      <button class="cta-main" onclick="scrollToSection('recommender')">
+        🎯 ¿Qué te gusta leer?
+      </button>
+      <button class="cta-secondary" onclick="scrollToSection('biblioteca')">
+        📖 Ver catálogo
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Books -->
+  <div class="hero-books" id="hero-books"></div>
+</section>
+
+<!-- ===== STATS ===== -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <span class="stat-number">+1.200</span>
+    <span class="stat-label">Libros disponibles</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">18</span>
+    <span class="stat-label">Bibliotecas sumadas</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">+3.400</span>
+    <span class="stat-label">Lectores activos</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">100%</span>
+    <span class="stat-label">Gratis para vos</span>
+  </div>
+</div>
+
+<!-- ===== AI RECOMMENDER ===== -->
+<section id="recommender">
+  <div class="recommender-wrapper">
+    <div class="ai-header">
+      <div class="ai-badge">✨ IA de recomendación</div>
+      <h2>¿Qué te gusta?</h2>
+      <p>Respondé 5 preguntas y te recomendamos libros que podés leer online ahora mismo.</p>
+    </div>
+
+    <div class="quiz-card" id="quiz-card">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="quiz-progress" style="width:0%"></div>
+      </div>
+
+      <div class="quiz-body">
+
+        <!-- Step 1 -->
+        <div class="quiz-step active" id="step-1">
+          <div class="ai-thinking" id="ai-thinking-1">
+            <div class="ai-avatar">🤖</div>
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="quiz-question" id="question-1" style="display:none">¿Qué tipo de historias te atrapan más?</div>
+          <p class="quiz-subtitle" id="subtitle-1" style="display:none">Podés elegir más de una opción</p>
+          <div class="quiz-options" id="options-1" style="display:none">
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">🔮</span><span>Fantasía / Magia</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">🚀</span><span>Ciencia Ficción</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">💀</span><span>Terror / Suspenso</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">💞</span><span>Romance</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">🕵️</span><span>Thriller / Policial</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">📖</span><span>Historia / Clásicos</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">🧪</span><span>No ficción / Ciencia</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 1)"><span class="opt-emoji">🎭</span><span>Drama / Realismo</span></div>
+          </div>
+          <div class="quiz-footer" id="footer-1" style="display:none">
+            <span class="quiz-counter">Pregunta <span>1</span> de 5</span>
+            <button class="quiz-next" onclick="nextStep(2)" id="next-1" disabled>Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="quiz-step" id="step-2">
+          <div class="ai-thinking" id="ai-thinking-2">
+            <div class="ai-avatar">🤖</div>
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="quiz-question" id="question-2" style="display:none">¿Qué edad tienen los personajes que más te enganchan?</div>
+          <p class="quiz-subtitle" id="subtitle-2" style="display:none">Esto nos ayuda a afinar la recomendación</p>
+          <div class="quiz-options" id="options-2" style="display:none">
+            <div class="quiz-option" onclick="toggleOption(this, 2)"><span class="opt-emoji">🧒</span><span>Adolescentes (YA)</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 2)"><span class="opt-emoji">🧑</span><span>Jóvenes adultos</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 2)"><span class="opt-emoji">👨</span><span>Adultos</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 2)"><span class="opt-emoji">🌍</span><span>No importa la edad</span></div>
+          </div>
+          <div class="quiz-footer" id="footer-2" style="display:none">
+            <span class="quiz-counter">Pregunta <span>2</span> de 5</span>
+            <button class="quiz-next" onclick="nextStep(3)" id="next-2" disabled>Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="quiz-step" id="step-3">
+          <div class="ai-thinking" id="ai-thinking-3">
+            <div class="ai-avatar">🤖</div>
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="quiz-question" id="question-3" style="display:none">¿Hay algún autor que ya hayas leído y te haya gustado?</div>
+          <p class="quiz-subtitle" id="subtitle-3" style="display:none">Elegí los que conozcas o que te llamen la atención</p>
+          <div class="quiz-options" id="options-3" style="display:none">
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">🪄</span><span>J.K. Rowling</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">🎸</span><span>Stephen King</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">🌸</span><span>Gabriel García Márquez</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">⚡</span><span>Rick Riordan</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">🌹</span><span>Cortázar</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">🔬</span><span>Yuval Noah Harari</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">🦋</span><span>Isabel Allende</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 3)"><span class="opt-emoji">🤷</span><span>Ninguno / No sé</span></div>
+          </div>
+          <div class="quiz-footer" id="footer-3" style="display:none">
+            <span class="quiz-counter">Pregunta <span>3</span> de 5</span>
+            <button class="quiz-next" onclick="nextStep(4)" id="next-3" disabled>Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="quiz-step" id="step-4">
+          <div class="ai-thinking" id="ai-thinking-4">
+            <div class="ai-avatar">🤖</div>
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="quiz-question" id="question-4" style="display:none">¿Cuánto tiempo tenés para leer por día?</div>
+          <p class="quiz-subtitle" id="subtitle-4" style="display:none">Adaptamos el largo de los libros a tus tiempos</p>
+          <div class="quiz-options" id="options-4" style="display:none">
+            <div class="quiz-option" onclick="toggleOption(this, 4)"><span class="opt-emoji">⚡</span><span>Menos de 20 min</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 4)"><span class="opt-emoji">📱</span><span>20 a 45 min</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 4)"><span class="opt-emoji">☕</span><span>1 hora aprox.</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 4)"><span class="opt-emoji">🌙</span><span>Más de 1 hora</span></div>
+          </div>
+          <div class="quiz-footer" id="footer-4" style="display:none">
+            <span class="quiz-counter">Pregunta <span>4</span> de 5</span>
+            <button class="quiz-next" onclick="nextStep(5)" id="next-4" disabled>Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="quiz-step" id="step-5">
+          <div class="ai-thinking" id="ai-thinking-5">
+            <div class="ai-avatar">🤖</div>
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+          </div>
+          <div class="quiz-question" id="question-5" style="display:none">¿Qué emoción querés sentir mientras leés?</div>
+          <p class="quiz-subtitle" id="subtitle-5" style="display:none">La última pregunta, ¡casi llegamos!</p>
+          <div class="quiz-options" id="options-5" style="display:none">
+            <div class="quiz-option" onclick="toggleOption(this, 5)"><span class="opt-emoji">😱</span><span>Tensión / Adrenalina</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 5)"><span class="opt-emoji">🥹</span><span>Emoción profunda</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 5)"><span class="opt-emoji">😂</span><span>Humor / Entretenimiento</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 5)"><span class="opt-emoji">🤯</span><span>Que me haga pensar</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 5)"><span class="opt-emoji">🌙</span><span>Calma / Evasión</span></div>
+            <div class="quiz-option" onclick="toggleOption(this, 5)"><span class="opt-emoji">💡</span><span>Aprender algo nuevo</span></div>
+          </div>
+          <div class="quiz-footer" id="footer-5" style="display:none">
+            <span class="quiz-counter">Pregunta <span>5</span> de 5</span>
+            <button class="quiz-next" onclick="showResults()" id="next-5" disabled>¡Ver mis libros! 🎉</button>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="quiz-step" id="step-results">
+          <div class="results-intro">
+            <div class="ai-avatar" style="width:40px; height:40px; min-width:40px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--accent)); display:flex; align-items:center; justify-content:center; font-size:18px;">🤖</div>
+            <p id="ai-summary-text">Basándonos en tus respuestas, encontré libros perfectos para vos. ¡Podés leerlos gratis online!</p>
+          </div>
+          <div class="results-books" id="results-books-grid"></div>
+          <div style="margin-top:28px; text-align:center">
+            <button class="quiz-next" onclick="resetQuiz()" style="margin:0 auto; background:var(--surface3); color:var(--text-muted)">↩ Volver a responder</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BIBLIOTECA SECTION ===== -->
+<section id="biblioteca">
+  <div class="section-header" style="padding:0">
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap">
+      <div>
+        <div class="bib-tag">📚 CATÁLOGO</div>
+        <h2 class="bib-title">Biblioteca Digital Mendocina</h2>
+        <p class="bib-sub">Libros físicos de bibliotecas adheridas al proyecto. Pedí prestado online, retirá presencialmente.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-bar" style="margin-top:24px; margin-bottom:24px">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-dim); flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Buscar por título, autor o género..." id="search-input" oninput="filterBooks()">
+  </div>
+
+  <div class="genre-filters" id="genre-filters">
+    <div class="genre-chip active" onclick="filterGenre('Todos', this)">Todos</div>
+    <div class="genre-chip" onclick="filterGenre('Fantasía', this)">🔮 Fantasía</div>
+    <div class="genre-chip" onclick="filterGenre('Ciencia Ficción', this)">🚀 Ciencia Ficción</div>
+    <div class="genre-chip" onclick="filterGenre('Terror', this)">💀 Terror</div>
+    <div class="genre-chip" onclick="filterGenre('Romance', this)">💞 Romance</div>
+    <div class="genre-chip" onclick="filterGenre('Thriller', this)">🕵️ Thriller</div>
+    <div class="genre-chip" onclick="filterGenre('Clásicos', this)">📖 Clásicos</div>
+    <div class="genre-chip" onclick="filterGenre('No Ficción', this)">🧪 No Ficción</div>
+    <div class="genre-chip" onclick="filterGenre('Latinoamericana', this)">🌎 Literatura Latinoamericana</div>
+  </div>
+
+  <div id="books-container"></div>
+</section>
+
+<!-- ===== ABOUT SECTION ===== -->
+<section id="about" style="padding:60px 40px; background:var(--surface)">
+  <div style="max-width:900px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center">
+    <div>
+      <div class="bib-tag">🍇 EL PROYECTO</div>
+      <h2 class="bib-title" style="font-size:32px; margin-bottom:16px">Fomentando la lectura en Mendoza</h2>
+      <p style="color:var(--text-muted); font-size:15px; line-height:1.8; margin-bottom:20px">
+        Mendoza Lee es una iniciativa cultural sin fines de lucro que busca acercar los libros a los jóvenes mendocinos de entre 14 y 30 años. Trabajamos junto a bibliotecas públicas y privadas de toda la provincia para digitalizar el acceso al catálogo.
+      </p>
+      <p style="color:var(--text-muted); font-size:15px; line-height:1.8; margin-bottom:28px">
+        Creemos que leer transforma vidas, y que cada joven merece encontrar su libro. ¿Sos biblioteca y querés sumarte? ¡Contactanos!
+      </p>
+      <button class="cta-main">📩 Sumate al proyecto</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:24px; text-align:center">
+        <div style="font-size:32px; margin-bottom:8px">📍</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; color:white; font-size:14px; margin-bottom:4px">Gran Mendoza</div>
+        <div style="color:var(--text-muted); font-size:12px">Cobertura principal</div>
+      </div>
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:24px; text-align:center">
+        <div style="font-size:32px; margin-bottom:8px">🏛️</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; color:white; font-size:14px; margin-bottom:4px">18 Bibliotecas</div>
+        <div style="color:var(--text-muted); font-size:12px">Y sumando más</div>
+      </div>
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:24px; text-align:center">
+        <div style="font-size:32px; margin-bottom:8px">🎓</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; color:white; font-size:14px; margin-bottom:4px">14–30 años</div>
+        <div style="color:var(--text-muted); font-size:12px">Público objetivo</div>
+      </div>
+      <div style="background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:24px; text-align:center">
+        <div style="font-size:32px; margin-bottom:8px">💚</div>
+        <div style="font-family:'Syne',sans-serif; font-weight:700; color:white; font-size:14px; margin-bottom:4px">100% Gratuito</div>
+        <div style="color:var(--text-muted); font-size:12px">Siempre libre</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BIBLIOTECAS ===== -->
+<section id="bibliotecas" style="padding:60px 40px">
+  <div class="section-header">
+    <h2 class="section-title">🏛️ Bibliotecas Adheridas</h2>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px" id="libs-grid"></div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a class="nav-logo" href="#" style="text-decoration:none; display:flex; align-items:center; gap:10px">
+        <div class="logo-icon">ML</div>
+        <span class="logo-text">Mendoza<span>Lee</span></span>
+      </a>
+      <p>Fomentando la lectura en la juventud mendocina. Una iniciativa cultural para transformar vidas a través de los libros.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Plataforma</h4>
+      <ul>
+        <li><a href="#">Catálogo completo</a></li>
+        <li><a href="#">Mis reservas</a></li>
+        <li><a href="#">Recomendaciones</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Proyecto</h4>
+      <ul>
+        <li><a href="#">Sobre Mendoza Lee</a></li>
+        <li><a href="#">Sumate como biblioteca</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Términos de uso</a></li>
+        <li><a href="#">Privacidad</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Mendoza Lee. Hecho con 📚 en Mendoza, Argentina.</span>
+    <span>Un proyecto para los jóvenes mendocinos 🍇</span>
+  </div>
+</footer>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+
+const BOOKS = [
+  { id:1,  title:"Harry Potter y la Piedra Filosofal", author:"J.K. Rowling",      genre:"Fantasía",          year:1997, emoji:"🧙", color:"#1a237e", status:"available", library:"Bib. San Martín",    pages:309,  desc:"Un niño huérfano descubre que es mago y comienza su aventura en Hogwarts.",        link:"https://www.google.com/search?q=leer+harry+potter+gratis+online" },
+  { id:2,  title:"Cien Años de Soledad",               author:"Gabriel García Márquez", genre:"Latinoamericana", year:1967, emoji:"🌀", color:"#4a1942", status:"borrowed", library:"Bib. Central Mendoza", pages:471, desc:"La saga de la familia Buendía en el mítico pueblo de Macondo.",               link:"https://www.google.com/search?q=cien+años+de+soledad+leer+online" },
+  { id:3,  title:"El Señor de los Anillos",            author:"J.R.R. Tolkien",    genre:"Fantasía",          year:1954, emoji:"💍", color:"#1b4332", status:"available", library:"Bib. Las Heras",     pages:1178, desc:"El viaje épico para destruir el Anillo Único y salvar la Tierra Media.",          link:"https://openlibrary.org/works/OL27448W" },
+  { id:4,  title:"1984",                               author:"George Orwell",     genre:"Ciencia Ficción",   year:1949, emoji:"👁️", color:"#1c1c1c", status:"available", library:"Bib. Guaymallén",   pages:328,  desc:"Una distopía aterradora sobre un estado totalitario que controla todo.",           link:"https://www.gutenberg.org" },
+  { id:5,  title:"It (Eso)",                           author:"Stephen King",      genre:"Terror",            year:1986, emoji:"🎈", color:"#7b0000", status:"borrowed",  library:"Bib. San Martín",    pages:1104, desc:"Un grupo de niños enfrenta un terror ancestral que acecha su pueblo.",             link:"https://www.google.com/search?q=it+stephen+king+leer+online" },
+  { id:6,  title:"Rayuela",                            author:"Julio Cortázar",    genre:"Clásicos",          year:1963, emoji:"🎶", color:"#2d1b69", status:"available", library:"Bib. Central Mendoza", pages:635,desc:"Una novela experimental que puede leerse en múltiples órdenes.",                  link:"https://www.google.com/search?q=rayuela+cortazar+leer+online" },
+  { id:7,  title:"El Juego de Ender",                  author:"Orson Scott Card",  genre:"Ciencia Ficción",   year:1985, emoji:"🎮", color:"#0d3b59", status:"available", library:"Bib. Las Heras",     pages:324,  desc:"Un niño genio es entrenado para salvar a la humanidad de una invasión alienígena.",link:"https://openlibrary.org" },
+  { id:8,  title:"Bajo la Misma Estrella",             author:"John Green",        genre:"Romance",           year:2012, emoji:"⭐", color:"#5c1a1a", status:"available", library:"Bib. Godoy Cruz",    pages:313,  desc:"Una historia de amor entre dos adolescentes con cáncer, conmovedora y honesta.",   link:"https://www.google.com/search?q=bajo+la+misma+estrella+leer+online" },
+  { id:9,  title:"El Código Da Vinci",                 author:"Dan Brown",         genre:"Thriller",          year:2003, emoji:"🔐", color:"#3e2723", status:"borrowed",  library:"Bib. San Martín",    pages:454,  desc:"Un simbologista se ve envuelto en una conspiración religiosa milenaria.",           link:"https://www.google.com/search?q=el+codigo+da+vinci+leer+online" },
+  { id:10, title:"Sapiens",                            author:"Yuval Noah Harari", genre:"No Ficción",        year:2011, emoji:"🧠", color:"#1a2744", status:"available", library:"Bib. Central Mendoza", pages:443,desc:"Historia de la humanidad desde los primeros humanos hasta hoy.",                   link:"https://www.google.com/search?q=sapiens+harari+leer+online" },
+  { id:11, title:"La Ladrona de Libros",               author:"Markus Zusak",      genre:"Clásicos",          year:2005, emoji:"📕", color:"#424242", status:"available", library:"Bib. Luján de Cuyo",  pages:576, desc:"En la Alemania nazi, una niña roba libros para sobrevivir y encontrar esperanza.",   link:"https://www.google.com/search?q=la+ladrona+de+libros+leer+online" },
+  { id:12, title:"Dune",                               author:"Frank Herbert",     genre:"Ciencia Ficción",   year:1965, emoji:"🏜️", color:"#795548", status:"available", library:"Bib. Maipú",          pages:688,  desc:"En un planeta desierto, el joven Paul Atreides descubre su destino.",               link:"https://openlibrary.org" },
+  { id:13, title:"El Alquimista",                      author:"Paulo Coelho",      genre:"Latinoamericana",   year:1988, emoji:"✨", color:"#6d4c41", status:"borrowed",  library:"Bib. Las Heras",      pages:197,  desc:"Un pastor español emprende un viaje para encontrar su tesoro personal.",            link:"https://www.google.com/search?q=el+alquimista+coelho+leer+online" },
+  { id:14, title:"American Gods",                      author:"Neil Gaiman",       genre:"Fantasía",          year:2001, emoji:"⚡", color:"#212121", status:"available", library:"Bib. Guaymallén",     pages:465,  desc:"Dioses antiguos y modernos se preparan para una guerra en Estados Unidos.",          link:"https://www.google.com/search?q=american+gods+leer+online" },
+  { id:15, title:"Cuentos de la Selva",                author:"Horacio Quiroga",   genre:"Latinoamericana",   year:1918, emoji:"🌿", color:"#1b5e20", status:"available", library:"Bib. Central Mendoza", pages:180,desc:"Cuentos fantásticos protagonizados por animales de la selva misionera.",            link:"https://www.gutenberg.org" },
+  { id:16, title:"El Nombre del Viento",               author:"Patrick Rothfuss",  genre:"Fantasía",          year:2007, emoji:"🎻", color:"#311b92", status:"available", library:"Bib. San Martín",     pages:662,  desc:"La historia del legendario mago Kvothe narrada en primera persona.",               link:"https://www.google.com/search?q=el+nombre+del+viento+leer+online" },
+  { id:17, title:"Sherlock Holmes",                    author:"Arthur Conan Doyle",genre:"Thriller",          year:1887, emoji:"🔍", color:"#37474f", status:"borrowed",  library:"Bib. Las Heras",      pages:307,  desc:"Las aventuras del más famoso detective de la literatura universal.",                link:"https://www.gutenberg.org/ebooks/author/69" },
+  { id:18, title:"La Insoportable Levedad del Ser",    author:"Milan Kundera",     genre:"Clásicos",          year:1984, emoji:"🦋", color:"#880e4f", status:"available", library:"Bib. Godoy Cruz",     pages:290,  desc:"Una reflexión filosófica sobre el amor, la libertad y la existencia.",             link:"https://www.google.com/search?q=la+insoportable+levedad+del+ser+leer+online" },
+  { id:19, title:"Orgullo y Prejuicio",                author:"Jane Austen",       genre:"Romance",           year:1813, emoji:"🌹", color:"#4a148c", status:"available", library:"Bib. Maipú",          pages:432,  desc:"La historia de amor de Elizabeth Bennet y el enigmático Mr. Darcy.",               link:"https://www.gutenberg.org/ebooks/1342" },
+  { id:20, title:"El Cuento de la Criada",             author:"Margaret Atwood",   genre:"Ciencia Ficción",   year:1985, emoji:"🔴", color:"#b71c1c", status:"borrowed",  library:"Bib. Central Mendoza", pages:311, desc:"En una sociedad totalitaria, las mujeres son reducidas a su función reproductiva.",  link:"https://www.google.com/search?q=el+cuento+de+la+criada+leer+online" },
+  { id:21, title:"El Principito",                      author:"Antoine de Saint-Exupéry", genre:"Clásicos",   year:1943, emoji:"🌹", color:"#01579b", status:"available", library:"Bib. Las Heras",     pages:96,   desc:"Un aviador conoce a un pequeño príncipe que viaja por el universo.",               link:"https://www.gutenberg.org" },
+  { id:22, title:"Homo Deus",                          author:"Yuval Noah Harari", genre:"No Ficción",        year:2015, emoji:"🤖", color:"#1a237e", status:"available", library:"Bib. Guaymallén",     pages:450,  desc:"Una visión del futuro de la humanidad y la inteligencia artificial.",              link:"https://www.google.com/search?q=homo+deus+harari+leer+online" },
+];
+
+const LIBRARIES = [
+  { name:"Biblioteca Central de Mendoza",   dept:"Capital",     books:342, icon:"🏛️" },
+  { name:"Biblioteca Pública San Martín",   dept:"Guaymallén",  books:218, icon:"📚" },
+  { name:"Biblioteca Municipal Las Heras",  dept:"Las Heras",   books:195, icon:"🏫" },
+  { name:"Biblioteca Godoy Cruz",           dept:"Godoy Cruz",  books:167, icon:"📖" },
+  { name:"Biblioteca Luján de Cuyo",        dept:"Luján",       books:143, icon:"📕" },
+  { name:"Biblioteca Popular Maipú",        dept:"Maipú",       books:128, icon:"📗" },
+  { name:"Biblioteca Guaymallén Sur",       dept:"Guaymallén",  books:112, icon:"📘" },
+  { name:"Biblioteca Valle de Uco",         dept:"Tunuyán",     books:98,  icon:"🌄" },
+];
+
+const RECOMMENDATIONS = {
+  fantasy:   [{ title:"El Nombre del Viento",    author:"Patrick Rothfuss",  emoji:"🎻", link:"https://www.google.com/search?q=el+nombre+del+viento+leer+online", site:"Open Library" },
+              { title:"Harry Potter",             author:"J.K. Rowling",      emoji:"🧙", link:"https://www.google.com/search?q=harry+potter+leer+online",         site:"Archive.org" },
+              { title:"American Gods",            author:"Neil Gaiman",       emoji:"⚡", link:"https://www.google.com/search?q=american+gods+leer+online",        site:"Open Library" }],
+  scifi:     [{ title:"1984",                     author:"George Orwell",     emoji:"👁️", link:"https://gutenberg.org",                                            site:"Project Gutenberg" },
+              { title:"Dune",                     author:"Frank Herbert",     emoji:"🏜️", link:"https://openlibrary.org",                                          site:"Open Library" },
+              { title:"El Cuento de la Criada",   author:"Margaret Atwood",   emoji:"🔴", link:"https://www.google.com/search?q=el+cuento+de+la+criada+online",    site:"Scribd" }],
+  thriller:  [{ title:"El Código Da Vinci",       author:"Dan Brown",         emoji:"🔐", link:"https://www.google.com/search?q=codigo+da+vinci+leer",             site:"Scribd" },
+              { title:"Sherlock Holmes",           author:"Conan Doyle",       emoji:"🔍", link:"https://www.gutenberg.org/ebooks/author/69",                       site:"Project Gutenberg" },
+              { title:"El Silencio de los Inocentes", author:"Thomas Harris",  emoji:"🦋", link:"https://www.google.com/search?q=el+silencio+de+los+inocentes+leer",site:"Open Library" }],
+  romance:   [{ title:"Bajo la Misma Estrella",   author:"John Green",        emoji:"⭐", link:"https://www.google.com/search?q=bajo+la+misma+estrella+leer",       site:"Scribd" },
+              { title:"Orgullo y Prejuicio",       author:"Jane Austen",       emoji:"🌹", link:"https://www.gutenberg.org/ebooks/1342",                            site:"Project Gutenberg" },
+              { title:"Me Before You",             author:"Jojo Moyes",        emoji:"💙", link:"https://www.google.com/search?q=me+before+you+jojo+moyes+leer",    site:"Open Library" }],
+  horror:    [{ title:"It (Eso)",                 author:"Stephen King",      emoji:"🎈", link:"https://www.google.com/search?q=it+stephen+king+leer",             site:"Archive.org" },
+              { title:"El Resplandor",             author:"Stephen King",      emoji:"🪓", link:"https://www.google.com/search?q=el+resplandor+king+leer",          site:"Scribd" },
+              { title:"Frankenstein",              author:"Mary Shelley",      emoji:"⚡", link:"https://www.gutenberg.org/ebooks/84",                              site:"Project Gutenberg" }],
+  default:   [{ title:"El Alquimista",            author:"Paulo Coelho",      emoji:"✨", link:"https://www.google.com/search?q=el+alquimista+coelho+leer",         site:"Open Library" },
+              { title:"Sapiens",                   author:"Yuval Noah Harari", emoji:"🧠", link:"https://www.google.com/search?q=sapiens+harari+leer",              site:"Scribd" },
+              { title:"El Principito",             author:"Antoine de S.-E.",  emoji:"🌹", link:"https://www.gutenberg.org",                                        site:"Project Gutenberg" }],
+};
+
+// =============================================
+// STATE
+// =============================================
+let currentStep = 1;
+let answers = {};
+let currentGenreFilter = 'Todos';
+let isLoggedIn = false;
+let loggedUser = null;
+let pendingBook = null;
+let borrowedBooks = {}; // bookId -> {user, returnDate}
+
+// =============================================
+// WELCOME MODAL
+// =============================================
+function closeWelcome() {
+  document.getElementById('welcome-modal').style.display = 'none';
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// =============================================
+// AUTH
+// =============================================
+function openAuth() {
+  document.getElementById('auth-modal').classList.add('open');
+}
+function closeAuth() {
+  document.getElementById('auth-modal').classList.remove('open');
+}
+
+function simulateGoogleLogin() {
+  const email = 'usuario@gmail.com';
+  const name = 'Lector Mendocino';
+  loginUser(name, email);
+}
+
+function simulateLogin() {
+  const email = document.getElementById('auth-email').value || 'usuario@mendozalee.ar';
+  const name = email.split('@')[0].replace(/[._]/g, ' ');
+  loginUser(name, email);
+}
+
+function loginUser(name, email) {
+  isLoggedIn = true;
+  loggedUser = { name, email };
+  closeAuth();
+
+  // Update navbar
+  const nav = document.querySelector('.nav-actions');
+  nav.innerHTML = `
+    <div style="display:flex; align-items:center; gap:10px">
+      <div style="width:32px; height:32px; background:linear-gradient(135deg,var(--accent),var(--purple)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:white; font-family:'Syne',sans-serif;">${name[0].toUpperCase()}</div>
+      <span style="font-size:14px; color:var(--text-muted)">¡Hola, ${name.split(' ')[0]}!</span>
+      <button class="nav-btn-login" onclick="logoutUser()">Salir</button>
+    </div>`;
+
+  showToast('✅', '¡Bienvenido/a!', `Sesión iniciada como ${name}`);
+
+  // If there was a pending book action
+  if (pendingBook !== null) {
+    setTimeout(() => openBookModal(pendingBook), 500);
+    pendingBook = null;
+  }
+}
+
+function logoutUser() {
+  isLoggedIn = false;
+  loggedUser = null;
+  const nav = document.querySelector('.nav-actions');
+  nav.innerHTML = `
+    <button class="nav-btn-login" onclick="openAuth()">Ingresar</button>
+    <button class="nav-btn-register" onclick="openAuth()">Crear cuenta</button>`;
+  showToast('👋', 'Sesión cerrada', 'Hasta pronto');
+}
+
+// =============================================
+// QUIZ
+// =============================================
+function revealStep(stepNum) {
+  const thinking = document.getElementById(`ai-thinking-${stepNum}`);
+  const question = document.getElementById(`question-${stepNum}`);
+  const subtitle = document.getElementById(`subtitle-${stepNum}`);
+  const options = document.getElementById(`options-${stepNum}`);
+  const footer = document.getElementById(`footer-${stepNum}`);
+
+  setTimeout(() => {
+    thinking.style.display = 'none';
+    question.style.display = 'block';
+    if (subtitle) subtitle.style.display = 'block';
+    options.style.display = 'grid';
+    footer.style.display = 'flex';
+  }, 1400);
+}
+
+function toggleOption(el, step) {
+  if (!el.classList.contains('selected')) {
+    el.classList.add('selected');
+    const check = document.createElement('span');
+    check.className = 'opt-check';
+    check.textContent = '✓';
+    el.appendChild(check);
+  } else {
+    el.classList.remove('selected');
+    const check = el.querySelector('.opt-check');
+    if (check) check.remove();
+  }
+
+  const btn = document.getElementById(`next-${step}`);
+  const hasSelected = document.querySelectorAll(`#options-${step} .quiz-option.selected`).length > 0;
+  btn.disabled = !hasSelected;
+
+  // Save answer
+  const selected = [...document.querySelectorAll(`#options-${step} .quiz-option.selected`)].map(o => o.querySelector('span:last-of-type').textContent.trim());
+  answers[step] = selected;
+
+  updateProgress(step);
+}
+
+function updateProgress(step) {
+  const pct = (step / 5) * 100;
+  document.getElementById('quiz-progress').style.width = pct + '%';
+}
+
+function nextStep(toStep) {
+  document.getElementById(`step-${toStep-1}`).classList.remove('active');
+  document.getElementById(`step-${toStep}`).classList.add('active');
+  currentStep = toStep;
+  revealStep(toStep);
+  updateProgress(toStep - 1);
+}
+
+function showResults() {
+  updateProgress(5);
+  document.getElementById(`step-5`).classList.remove('active');
+  document.getElementById(`step-results`).classList.add('active');
+
+  // Determine recommendation pool
+  let pool = RECOMMENDATIONS.default;
+  const genres = (answers[1] || []).join(' ').toLowerCase();
+  if (genres.includes('fantasía') || genres.includes('magia')) pool = RECOMMENDATIONS.fantasy;
+  else if (genres.includes('ciencia') || genres.includes('ficción')) pool = RECOMMENDATIONS.scifi;
+  else if (genres.includes('terror') || genres.includes('suspenso')) pool = RECOMMENDATIONS.horror;
+  else if (genres.includes('romance')) pool = RECOMMENDATIONS.romance;
+  else if (genres.includes('thriller') || genres.includes('policial')) pool = RECOMMENDATIONS.thriller;
+
+  const genreNames = (answers[1] || ['lectura en general']).join(', ');
+  document.getElementById('ai-summary-text').textContent =
+    `Analizando tus respuestas... Me fijé que te gustan ${genreNames} y querés sentir ${(answers[5]||['emoción'])[0].toLowerCase()}. ¡Te elegí estos 3 libros para leer gratis online ahora mismo! 🎉`;
+
+  const grid = document.getElementById('results-books-grid');
+  grid.innerHTML = '';
+  pool.forEach(b => {
+    const card = document.createElement('a');
+    card.href = b.link;
+    card.target = '_blank';
+    card.rel = 'noopener';
+    card.style.cssText = `
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: block;
+    `;
+    card.innerHTML = `
+      <div style="font-size:40px; margin-bottom:12px;">${b.emoji}</div>
+      <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:white; margin-bottom:4px; line-height:1.3">${b.title}</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:16px">${b.author}</div>
+      <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(6,214,160,0.15); border:1px solid rgba(6,214,160,0.25); color:var(--mint); padding:5px 12px; border-radius:100px; font-size:11px; font-weight:600">
+        📖 Leer en ${b.site}
+      </div>`;
+    card.addEventListener('mouseenter', () => { card.style.transform = 'translateY(-4px)'; card.style.borderColor = 'rgba(230,57,70,0.4)'; });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; card.style.borderColor = 'var(--border)'; });
+    grid.appendChild(card);
+  });
+}
+
+function resetQuiz() {
+  currentStep = 1;
+  answers = {};
+  for(let i=1; i<=5; i++) {
+    document.getElementById(`step-${i}`).classList.remove('active');
+    const thinking = document.getElementById(`ai-thinking-${i}`);
+    const question = document.getElementById(`question-${i}`);
+    const subtitle = document.getElementById(`subtitle-${i}`);
+    const options = document.getElementById(`options-${i}`);
+    const footer = document.getElementById(`footer-${i}`);
+    thinking.style.display = 'flex';
+    question.style.display = 'none';
+    if (subtitle) subtitle.style.display = 'none';
+    options.style.display = 'none';
+    footer.style.display = 'none';
+    options.querySelectorAll('.quiz-option').forEach(o => {
+      o.classList.remove('selected');
+      const check = o.querySelector('.opt-check');
+      if (check) check.remove();
+    });
+    if (document.getElementById(`next-${i}`)) document.getElementById(`next-${i}`).disabled = true;
+  }
+  document.getElementById('step-results').classList.remove('active');
+  document.getElementById('step-1').classList.add('active');
+  document.getElementById('quiz-progress').style.width = '0%';
+  revealStep(1);
+}
+
+// =============================================
+// BOOKS
+// =============================================
+function getBookColors(genre) {
+  const map = {
+    'Fantasía': ['#1a1040','#7b2fff'],
+    'Ciencia Ficción': ['#001e3c','#0080ff'],
+    'Terror': ['#1a0000','#c41c1c'],
+    'Romance': ['#2d0018','#e91e8c'],
+    'Thriller': ['#0d0d0d','#555'],
+    'Clásicos': ['#1a1200','#a07c00'],
+    'No Ficción': ['#001a0d','#00a060'],
+    'Latinoamericana': ['#1a0d00','#c05000'],
+  };
+  return map[genre] || ['#111','#444'];
+}
+
+function renderBookCard(book) {
+  const colors = getBookColors(book.genre);
+  const card = document.createElement('div');
+  card.className = 'book-card';
+  card.dataset.bookId = book.id;
+  card.dataset.genre = book.genre;
+  card.dataset.title = book.title.toLowerCase();
+  card.dataset.author = book.author.toLowerCase();
+
+  const isBorrowed = book.status === 'borrowed' || borrowedBooks[book.id];
+  const statusClass = isBorrowed ? 'status-borrowed' : 'status-available';
+  const statusText = isBorrowed ? '✕ Prestado' : '✓ Disponible';
+
+  card.innerHTML = `
+    <div class="book-cover" style="background: linear-gradient(145deg, ${colors[0]}, ${colors[1]})">
+      <div class="book-cover-inner">
+        <span class="book-emoji">${book.emoji}</span>
+        <span class="book-cover-title">${book.title}</span>
+        <span class="book-cover-author">${book.author}</span>
+      </div>
+      <span class="book-status ${statusClass}" id="status-${book.id}">${statusText}</span>
+      <div class="book-hover-overlay">
+        <div class="hover-title">${book.title}</div>
+        <div class="hover-author">${book.author} · ${book.year}</div>
+        <div class="hover-btns">
+          ${!isBorrowed ? `<button class="hover-btn hover-btn-borrow" onclick="event.stopPropagation(); borrowAction(${book.id})">Reservar</button>` : `<button class="hover-btn hover-btn-borrow" style="opacity:.5; cursor:default">Prestado</button>`}
+          <button class="hover-btn hover-btn-detail" onclick="event.stopPropagation(); openBookModal(${book.id})">Info</button>
+        </div>
+      </div>
+    </div>`;
+
+  card.addEventListener('click', () => openBookModal(book.id));
+  return card;
+}
+
+function buildBooksContainer() {
+  const container = document.getElementById('books-container');
+  container.innerHTML = '';
+
+  // Group by genre
+  const genres = [...new Set(BOOKS.map(b => b.genre))];
+
+  const rows = {};
+  BOOKS.forEach(b => {
+    if (!rows[b.genre]) rows[b.genre] = [];
+    rows[b.genre].push(b);
+  });
+
+  // Featured row
+  const featuredRow = document.createElement('div');
+  featuredRow.className = 'book-row';
+  featuredRow.id = 'row-all';
+  featuredRow.innerHTML = `<div class="section-header"><h3 class="section-title">🔥 Destacados esta semana</h3></div>`;
+  const featuredScroll = document.createElement('div');
+  featuredScroll.className = 'book-row-scroll';
+  BOOKS.slice(0, 10).forEach(b => featuredScroll.appendChild(renderBookCard(b)));
+  featuredRow.appendChild(featuredScroll);
+  container.appendChild(featuredRow);
+
+  // Genre rows
+  Object.entries(rows).forEach(([genre, books]) => {
+    const icons = { 'Fantasía':'🔮','Ciencia Ficción':'🚀','Terror':'💀','Romance':'💞','Thriller':'🕵️','Clásicos':'📖','No Ficción':'🧪','Latinoamericana':'🌎' };
+    const row = document.createElement('div');
+    row.className = 'book-row';
+    row.dataset.genre = genre;
+    row.innerHTML = `<div class="section-header"><h3 class="section-title">${icons[genre]||'📚'} ${genre}</h3></div>`;
+    const scroll = document.createElement('div');
+    scroll.className = 'book-row-scroll';
+    books.forEach(b => scroll.appendChild(renderBookCard(b)));
+    row.appendChild(scroll);
+    container.appendChild(row);
+  });
+}
+
+function filterGenre(genre, el) {
+  currentGenreFilter = genre;
+  document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+
+  document.querySelectorAll('.book-row').forEach(row => {
+    if (genre === 'Todos') {
+      row.style.display = '';
+    } else {
+      const rg = row.dataset.genre;
+      if (rg === genre || row.id === 'row-all') {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    }
+  });
+}
+
+function filterBooks() {
+  const query = document.getElementById('search-input').value.toLowerCase();
+  document.querySelectorAll('.book-card').forEach(card => {
+    const t = card.dataset.title || '';
+    const a = card.dataset.author || '';
+    const g = card.dataset.genre || '';
+    const match = !query || t.includes(query) || a.includes(query) || g.toLowerCase().includes(query);
+    card.style.display = match ? '' : 'none';
+  });
+}
+
+// =============================================
+// BOOK MODAL
+// =============================================
+function openBookModal(bookId) {
+  const book = BOOKS.find(b => b.id === bookId);
+  if (!book) return;
+  const colors = getBookColors(book.genre);
+  const isBorrowed = book.status === 'borrowed' || borrowedBooks[book.id];
+
+  document.getElementById('bm-header').innerHTML = `
+    <div class="bm-cover" style="background: linear-gradient(145deg, ${colors[0]}, ${colors[1]})">
+      <span style="font-size:48px">${book.emoji}</span>
+    </div>
+    <div class="bm-info">
+      <div class="bm-title">${book.title}</div>
+      <div class="bm-author">${book.author} · ${book.year} · ${book.pages} páginas</div>
+      <div class="bm-tags">
+        <span class="bm-tag">${book.genre}</span>
+        <span class="bm-tag">🏛️ ${book.library}</span>
+      </div>
+      <div class="bm-status-badge ${isBorrowed ? 'bm-status-borrowed' : 'bm-status-available'}">
+        ${isBorrowed ? '✕ No disponible actualmente' : '✓ Disponible para préstamo'}
+      </div>
+      ${!isBorrowed ? `<button class="btn-confirm" style="width:auto; padding:10px 20px; font-size:13px" onclick="borrowAction(${book.id})">📚 Reservar este libro</button>` : `<div style="font-size:12px; color:var(--text-muted)">Podrás reservarlo cuando esté disponible</div>`}
+    </div>`;
+
+  document.getElementById('bm-description').textContent = book.desc;
+  document.getElementById('loan-form-container').innerHTML = '';
+
+  const modal = document.getElementById('book-modal');
+  modal.classList.add('open');
+}
+
+function closeBookModal() {
+  document.getElementById('book-modal').classList.remove('open');
+}
+
+function borrowAction(bookId) {
+  if (!isLoggedIn) {
+    pendingBook = bookId;
+    closeBookModal();
+    openAuth();
+    return;
+  }
+
+  const book = BOOKS.find(b => b.id === bookId);
+  if (!book) return;
+
+  // Open modal if not open
+  if (!document.getElementById('book-modal').classList.contains('open')) {
+    openBookModal(bookId);
+    setTimeout(() => showLoanForm(bookId), 300);
+    return;
+  }
+  showLoanForm(bookId);
+}
+
+function showLoanForm(bookId) {
+  const book = BOOKS.find(b => b.id === bookId);
+  const today = new Date();
+  const returnDate = new Date(today.getTime() + 15 * 24*60*60*1000);
+  const fmtDate = d => d.toISOString().split('T')[0];
+
+  document.getElementById('loan-form-container').innerHTML = `
+    <div class="loan-form show">
+      <div class="form-title">📋 Completá el formulario de préstamo</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre completo</label>
+          <input class="form-input" id="loan-name" value="${loggedUser?.name || ''}" placeholder="Tu nombre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">DNI</label>
+          <input class="form-input" id="loan-dni" placeholder="12.345.678">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="loan-email" value="${loggedUser?.email || ''}" placeholder="tu@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input class="form-input" id="loan-phone" placeholder="261 000-0000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Fecha de retiro</label>
+          <input class="form-input" id="loan-pickup" type="date" value="${fmtDate(today)}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha de devolución</label>
+          <input class="form-input" id="loan-return" type="date" value="${fmtDate(returnDate)}">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">Biblioteca de retiro</label>
+          <select class="form-select" id="loan-library">
+            <option value="${book.library}" selected>${book.library}</option>
+            ${LIBRARIES.filter(l => l.name !== book.library).map(l => `<option value="${l.name}">${l.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label class="form-label">Observaciones (opcional)</label>
+          <input class="form-input" id="loan-notes" placeholder="¿Alguna aclaración?">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-confirm" onclick="confirmLoan(${bookId})">✅ Confirmar Reserva</button>
+        <button class="btn-cancel" onclick="closeBookModal()">Cancelar</button>
+      </div>
+    </div>`;
+
+  // Scroll to form
+  document.getElementById('book-modal').querySelector('.book-modal-card').scrollTop = 500;
+}
+
+function confirmLoan(bookId) {
+  const name = document.getElementById('loan-name')?.value;
+  const dni = document.getElementById('loan-dni')?.value;
+  const returnDate = document.getElementById('loan-return')?.value;
+  const library = document.getElementById('loan-library')?.value;
+
+  if (!name || !dni || !returnDate) {
+    showToast('⚠️', 'Campos incompletos', 'Completá todos los datos requeridos');
+    return;
+  }
+
+  // Mark as borrowed
+  borrowedBooks[bookId] = { user: name, returnDate, library };
+  const book = BOOKS.find(b => b.id === bookId);
+  if (book) book.status = 'borrowed';
+
+  // Update status badge in card
+  const statusEl = document.getElementById(`status-${bookId}`);
+  if (statusEl) {
+    statusEl.className = 'book-status status-borrowed';
+    statusEl.textContent = '✕ Prestado';
+  }
+
+  closeBookModal();
+  showToast('🎉', '¡Reserva confirmada!', `"${book?.title}" reservado para retiro en ${library}`);
+
+  // Rebuild cards
+  setTimeout(buildBooksContainer, 500);
+}
+
+// =============================================
+// LIBRARIES
+// =============================================
+function buildLibrariesGrid() {
+  const grid = document.getElementById('libs-grid');
+  LIBRARIES.forEach(lib => {
+    const card = document.createElement('div');
+    card.style.cssText = `
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      transition: all 0.25s;
+      cursor: pointer;
+    `;
+    card.innerHTML = `
+      <div style="font-size:28px; margin-bottom:12px">${lib.icon}</div>
+      <div style="font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:white; margin-bottom:4px; line-height:1.3">${lib.name}</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px">📍 ${lib.dept}</div>
+      <div style="display:flex; align-items:center; gap:6px">
+        <span style="font-size:11px; font-weight:600; color:var(--mint)">+${lib.books} libros</span>
+        <span style="font-size:10px; color:var(--text-dim)">disponibles</span>
+      </div>`;
+    card.addEventListener('mouseenter', () => { card.style.background = 'var(--surface2)'; card.style.transform = 'translateY(-2px)'; card.style.borderColor = 'rgba(230,57,70,0.3)'; });
+    card.addEventListener('mouseleave', () => { card.style.background = 'var(--surface)'; card.style.transform = ''; card.style.borderColor = 'var(--border)'; });
+    grid.appendChild(card);
+  });
+}
+
+// =============================================
+// HERO BOOKS
+// =============================================
+function buildHeroBooks() {
+  const container = document.getElementById('hero-books');
+  const subset = BOOKS.slice(0, 8);
+  const colors_arr = subset.map(b => getBookColors(b.genre));
+  subset.forEach((b, i) => {
+    const div = document.createElement('div');
+    div.className = 'hero-book';
+    div.style.background = `linear-gradient(145deg, ${colors_arr[i][0]}, ${colors_arr[i][1]})`;
+    div.innerHTML = `<div class="spine">${b.emoji} ${b.title}</div>`;
+    div.style.animationDelay = `${i * 0.1}s`;
+    container.appendChild(div);
+  });
+}
+
+// =============================================
+// TOAST
+// =============================================
+function showToast(icon, title, message) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-text').innerHTML = `<strong>${title}</strong>${message}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// =============================================
+// NAVBAR SCROLL
+// =============================================
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  if (window.scrollY > 50) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+});
+
+// Close modals on backdrop click
+document.getElementById('book-modal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('book-modal')) closeBookModal();
+});
+document.getElementById('auth-modal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('auth-modal')) closeAuth();
+});
+
+// =============================================
+// INIT
+// =============================================
+window.addEventListener('DOMContentLoaded', () => {
+  buildHeroBooks();
+  buildBooksContainer();
+  buildLibrariesGrid();
+  revealStep(1);
+});
+</script>
+</body>
+</html>
